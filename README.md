@@ -1,20 +1,29 @@
-# Mini Data Analysis: Deliverable 1
+# Mini Data-Analysis
 
-This repository contains my first mini data analysis. It explores two data sets (the Great NYC Squirrel Census and Rolling Stone's "500 Greatest Albums of All Time") and then focuses on the Rolling Stone data to ask whether an album's release year is related to its Spotify popularity, and whether that differs by the artist's gender.
+This repository contains my Mini Data-Analysis deliverables exploring datasets from class and the Rolling Stone 500 albums dataset, including an analysis of whether album release year relates to Spotify popularity and whether that relationship varies by artist gender.
 
-## Files in this repository
+## Files and Folders
 
-- `MiniDataAnalysis1.qmd`: the Quarto source file with all of my code and written answers.
-- `MiniDataAnalysis1.md`: the rendered report (viewable directly on GitHub).
-- `RollingStone500.csv`: the Rolling Stone albums data used for the analysis.
-- `squirrel-data.csv`: the squirrel census data explored in Task 1.
-- `mini-data-analysis.Rproj`: the RStudio project file.
-- `.gitignore`: files that Git should ignore.
-- `README.md`: this file.
+- `MiniDataAnalysis1.qmd` & `MiniDataAnalysis1.md`: Deliverable 1 source and rendered Markdown report.
+- `mini-data-analysis-deliverable-2.qmd` & `mini-data-analysis-deliverable-2.md`: Deliverable 2 source and rendered Markdown report.
+- `mini-data-analysis-deliverable-2_files/`: Rendered plot images generated from Deliverable 2.
+- `output/`: Folder containing exported summary tables (`mean_popularity_by_gender.csv`) and saved model objects (`spotify_popularity_lm.rds`).
+- `RollingStone500.csv` & `squirrel-data.csv`: Datasets used across the deliverables.
+- `data analysis.Rproj` & `.gitignore`: RStudio project file and Git ignore configuration.
+- `README.md`: Project overview, reproduction instructions, and Generative AI disclosure.
 
-## How to explore this repository
+## How to Engage and Reproduce
 
-To read the results, open `MiniDataAnalysis1.md` on GitHub. To reproduce the report, clone the repository, open `mini-data-analysis.Rproj` in RStudio, install the packages used at the top of the `.qmd` (`tidyverse`, `moderndive`, `janitor` and `diversedata` from GitHub via `pak::pak("diverse-data-hub/diversedata")`), then open `MiniDataAnalysis1.qmd` and click Render. The two CSV files must stay in the same folder as the `.qmd`.
+To view the rendered reports directly on GitHub, open `MiniDataAnalysis1.md` or `mini-data-analysis-deliverable-2.md`. To reproduce the analysis locally, clone the repository, open `data analysis.Rproj` in RStudio, install the required packages (`tidyverse`, `moderndive`, `here`, `janitor`, and `diversedata`), and render the `.qmd` file so relative paths via `here::here()` resolve from the project root.
+
+## Generative AI Statement
+
+Generative AI (through Gemini) was used to help me complete this assignment in the following ways.
+
+1. Clarifying how `here::here()` resolves project-relative file paths and how `moderndive::get_regression_table()` structures output columns.
+2. Debugging Git terminal errors when initializing a local repository and pushing to GitHub.
+
+I affirm that Generative AI was not used to generate text, code, or comments for my assessments.
 
 1. I missed the class where this assignment was explained, so I asked Claude
    to walk me through the steps: how the .qmd template works, what each task
