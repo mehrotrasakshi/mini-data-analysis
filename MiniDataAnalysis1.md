@@ -133,9 +133,9 @@ based on their description. Write your choices below:
 
 <!-------------------------- Start your work below ---------------------------->
 
-1: Write 1st choice here
+1: rolling stone
 
-2: Write 2nd choice here
+2: squirrel-census
 
 <!----------------------------------------------------------------------------->
 
@@ -154,17 +154,167 @@ variable explored. You may use multiple R code chunks if preferred.
 
 ``` r
 ### Explore 3 variables of data set 1 ###
+
+library(janitor)
 ```
 
-Write your findings here.
+
+    Attaching package: 'janitor'
+
+    The following objects are masked from 'package:stats':
+
+        chisq.test, fisher.test
+
+``` r
+squirrels <- read_csv("squirrel-data.csv") |>
+  clean_names()
+```
+
+    Rows: 433 Columns: 16
+
+    ── Column specification ────────────────────────────────────────────────────────
+    Delimiter: ","
+    chr (14): Area Name, Area ID, Park Name, Park ID, Squirrel ID, Primary Fur C...
+    dbl  (2): Squirrel Latitude (DD.DDDDDD), Squirrel Longitude (-DD.DDDDDD)
+
+    ℹ Use `spec()` to retrieve the full column specification for this data.
+    ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+
+``` r
+# Variable 1: primary fur color
+squirrels |>
+  count(primary_fur_color, sort = TRUE)
+```
+
+    # A tibble: 4 × 2
+      primary_fur_color     n
+      <chr>             <int>
+    1 Gray                390
+    2 Cinnamon             26
+    3 Black                16
+    4 <NA>                  1
+
+``` r
+# Variable 2: area of the city
+squirrels |>
+  count(area_name, sort = TRUE)
+```
+
+    # A tibble: 4 × 2
+      area_name             n
+      <chr>             <int>
+    1 CENTRAL MANHATTAN   174
+    2 UPPER MANHATTAN     129
+    3 LOWER MANHATTAN      72
+    4 BROOKLYN             58
+
+``` r
+# Variable 3: share of sightings where the squirrel was running
+squirrels |>
+  summarise(prop_running = mean(str_detect(activities, "Running"), na.rm = TRUE))
+```
+
+    # A tibble: 1 × 1
+      prop_running
+             <dbl>
+    1        0.169
+
+Primary fur color: gray squirrels dominate the sightings (390), far
+ahead of cinnamon (26) and black (16), with one sighting missing a
+color.
+
+Area: the most sightings are from Central Manhattan (174), then Upper
+Manhattan (129), Lower Manhattan (72) and Brooklyn (58).
+
+Running: among the sightings with an activity recorded, about 17%
+involved the squirrel running.
 
 #### Data Set 2
 
 ``` r
 ### Explore 3 variables of data set 2 ###
+
+rolling_stone <- read_csv("RollingStone500.csv") |>
+  clean_names() |>
+  # drop two stray, almost empty columns at the end of the file
+  select(-matches("^x(25|26)$")) |>
+  # "Not on Spotify" is text, so make it a real missing value and the column numeric
+  mutate(spotify_popularity = as.numeric(na_if(spotify_popularity, "Not on Spotify")))
 ```
 
-Write your findings here.
+    New names:
+    Rows: 691 Columns: 26
+    ── Column specification
+    ──────────────────────────────────────────────────────── Delimiter: "," chr
+    (19): Sort Name, Clean Name, Album, Album Genre, Album Type, Wks on Bill... dbl
+    (7): 2003 Rank Old, 2003 Rank, 2012 Rank, 2020 Rank, 2020-2003 Differen...
+    ℹ Use `spec()` to retrieve the full column specification for this data. ℹ
+    Specify the column types or set `show_col_types = FALSE` to quiet this message.
+    • `` -> `...25`
+    • `` -> `...26`
+
+``` r
+# Variable 1: album genre
+rolling_stone |>
+  count(album_genre, sort = TRUE)
+```
+
+    # A tibble: 17 × 2
+       album_genre                             n
+       <chr>                               <int>
+     1 <NA>                                  164
+     2 Punk/Post-Punk/New Wave/Power Pop      84
+     3 Soul/Gospel/R&B                        75
+     4 Blues/Blues Rock                       65
+     5 Hip-Hop/Rap                            61
+     6 Indie/Alternative Rock                 60
+     7 Country/Folk/Country Rock/Folk Rock    49
+     8 Singer-Songwriter/Heartland Rock       28
+     9 Hard Rock/Metal                        27
+    10 Funk/Disco                             22
+    11 Big Band/Jazz                          14
+    12 Electronic                             14
+    13 Rock n' Roll/Rhythm & Blues            10
+    14 Latin                                   8
+    15 Reggae                                  7
+    16 Afrobeat                                2
+    17 Blues/Blues ROck                        1
+
+``` r
+# Variable 2: release year
+rolling_stone |>
+  summarise(mean_year = mean(release_year, na.rm = TRUE),
+            min_year = min(release_year, na.rm = TRUE),
+            max_year = max(release_year, na.rm = TRUE))
+```
+
+    # A tibble: 1 × 3
+      mean_year min_year max_year
+          <dbl>    <dbl>    <dbl>
+    1     1983.     1955     2019
+
+``` r
+# Variable 3: Spotify popularity
+rolling_stone |>
+  summarise(mean_pop = mean(spotify_popularity, na.rm = TRUE),
+            median_pop = median(spotify_popularity, na.rm = TRUE),
+            n_missing = sum(is.na(spotify_popularity)))
+```
+
+    # A tibble: 1 × 3
+      mean_pop median_pop n_missing
+         <dbl>      <dbl>     <int>
+    1     55.8         57        37
+
+Genre: there are 16 genres; the biggest are Punk/Post-Punk/New
+Wave/Power Pop (84 albums), Soul/Gospel/R&B (75), Blues/Blues Rock (65)
+and Hip-Hop/Rap (61). About 24% of albums (164) have no genre listed.
+
+Release year: albums range from 1955 to 2019, with an average of about
+1983 (median 1979).
+
+Spotify popularity: the average score is about 56 (median 57), with
+scores from 10 to 91; 37 albums have no score.
 
 <!----------------------------------------------------------------------------->
 
@@ -174,6 +324,14 @@ It’s time to choose only one data set. State the data set that you’ve
 chosen, and why you’ve chosen it.
 
 <!-------------------------- Start your work below ---------------------------->
+
+I choose **rolling stone**. It has numeric variables (release year,
+Spotify popularity, ranks) next to categorical ones (artist gender,
+album type, genre), so it supports both summaries and group comparisons.
+The squirrel data is almost entirely categorical, and its one numeric
+variable (height above ground) is mostly missing and stored as messy
+text like “6-18”. I am also curious whether albums that critics ranked
+as the greatest are still popular with listeners today.
 
 <!----------------------------------------------------------------------------->
 
@@ -190,6 +348,12 @@ change it later if needed.
 > gender?”
 
 <!-------------------------- Start your work below ---------------------------->
+
+**(Primary)** Is there a relationship between the year an album was
+released and its Spotify popularity?
+
+**(Secondary)** Does this relationship differ by the artist’s gender
+(male, female, or mixed groups)?
 
 <!----------------------------------------------------------------------------->
 
@@ -212,7 +376,29 @@ values per variable. Be sure to output the table.
 
 ``` r
 ### Explore missingness here ###
+
+rolling_stone |>
+  summarise(across(everything(), ~ mean(is.na(.x)))) |>
+  pivot_longer(everything(),
+               names_to = "variable",
+               values_to = "prop_missing") |>
+  arrange(desc(prop_missing))
 ```
+
+    # A tibble: 24 × 2
+       variable           prop_missing
+       <chr>                     <dbl>
+     1 x2003_rank_old           0.276 
+     2 x2003_rank               0.276 
+     3 x2012_rank               0.276 
+     4 x2020_rank               0.276 
+     5 album_genre              0.237 
+     6 spotify_popularity       0.0535
+     7 chartmetric_link         0.0535
+     8 sort_name                0     
+     9 clean_name               0     
+    10 album                    0     
+    # ℹ 14 more rows
 
 <!----------------------------------------------------------------------------->
 
@@ -241,7 +427,17 @@ If missingness is not an issue, describe why.
 
 <!-------------------------- Start your work below ---------------------------->
 
-<!----------------------------------------------------------------------------->
+The variables I need for my research questions are `release_year`,
+`spotify_popularity` and `artist_gender`. In the table above,
+`release_year` has no missing values, `spotify_popularity` is about 5%
+missing (the albums that are not on Spotify) and `artist_gender` is
+under 1% missing. All are well below the 20% cutoff, so **missingness is
+not an issue** for my analysis.
+
+Some other variables are over 20% missing, namely `album_genre` (about
+24%) and the three rank columns (about 28%). I am not using them, and I
+chose artist gender instead of genre for my secondary question for this
+reason.
 
 ### 2.3: Tidy your Data **(10 points)**
 
@@ -264,7 +460,28 @@ Show the first 6 rows of the tidied data.
 
 <!-------------------------- Start your work below ---------------------------->
 
-<!----------------------------------------------------------------------------->
+``` r
+tidy_rs <- rolling_stone |>
+  select(clean_name, album, release_year, artist_gender, spotify_popularity) |>
+  mutate(decade = floor(release_year / 10) * 10,
+         artist_gender = as.factor(artist_gender)) |>
+  drop_na(release_year, spotify_popularity, artist_gender)
+
+head(tidy_rs)
+```
+
+    # A tibble: 6 × 6
+      clean_name     album      release_year artist_gender spotify_popularity decade
+      <chr>          <chr>             <dbl> <fct>                      <dbl>  <dbl>
+    1 Frank Sinatra  In the We…         1955 Male                          48   1950
+    2 Bo Diddley     Bo Diddle…         1955 Male                          50   1950
+    3 Elvis Presley  Elvis Pre…         1956 Male                          58   1950
+    4 Frank Sinatra  Songs for…         1956 Male                          62   1950
+    5 Little Richard Here's Li…         1957 Male                          64   1950
+    6 Beyonce        Lemonade           2016 Female                        73   2010
+
+The data are tidy: each row is one album, each column is one variable,
+and each cell holds one value.
 
 ### 2.4: Create a Table (10 points)
 
@@ -275,6 +492,26 @@ dropping the missing values if they exist.
 Show the outputted table.
 
 <!-------------------------- Start your work below ---------------------------->
+
+``` r
+tidy_rs |>
+  summarise(across(where(is.numeric),
+                   list(mean = ~ mean(.x, na.rm = TRUE),
+                        min  = ~ min(.x, na.rm = TRUE),
+                        max  = ~ max(.x, na.rm = TRUE)),
+                   .names = "{.col}__{.fn}")) |>
+  pivot_longer(everything(),
+               names_to = c("variable", "stat"),
+               names_sep = "__") |>
+  pivot_wider(names_from = stat, values_from = value)
+```
+
+    # A tibble: 3 × 4
+      variable             mean   min   max
+      <chr>               <dbl> <dbl> <dbl>
+    1 release_year       1983.   1955  2019
+    2 spotify_popularity   55.8    10    91
+    3 decade             1978.   1950  2010
 
 <!----------------------------------------------------------------------------->
 

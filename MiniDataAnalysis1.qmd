@@ -217,6 +217,13 @@ Your task is to create a table that calculates the proportion of missing values 
 ```{r}
 ### Explore missingness here ###
 
+rolling_stone |>
+  summarise(across(everything(), ~ mean(is.na(.x)))) |>
+  pivot_longer(everything(),
+               names_to = "variable",
+               values_to = "prop_missing") |>
+  arrange(desc(prop_missing))
+
 ```
 
 
@@ -243,7 +250,9 @@ If missingness is not an issue, describe why.
 
 
 
-<!----------------------------------------------------------------------------->
+The variables I need for my research questions are `release_year`, `spotify_popularity` and `artist_gender`. In the table above, `release_year` has no missing values, `spotify_popularity` is about 5% missing (the albums that are not on Spotify) and `artist_gender` is under 1% missing. All are well below the 20% cutoff, so **missingness is not an issue** for my analysis.
+
+Some other variables are over 20% missing, namely `album_genre` (about 24%) and the three rank columns (about 28%). I am not using them, and I chose artist gender instead of genre for my secondary question for this reason.
 
 
 
@@ -267,12 +276,20 @@ Show the first 6 rows of the tidied data.
 <!-------------------------- Start your work below ---------------------------->
 ```{r}
 
+tidy_rs <- rolling_stone |>
+  select(clean_name, album, release_year, artist_gender, spotify_popularity) |>
+  mutate(decade = floor(release_year / 10) * 10,
+         artist_gender = as.factor(artist_gender)) |>
+  drop_na(release_year, spotify_popularity, artist_gender)
+
+head(tidy_rs)
+
 
 
 
 ```
 
-<!----------------------------------------------------------------------------->
+The data are tidy: each row is one album, each column is one variable, and each cell holds one value.
 
 
 ### 2.4: Create a Table (10 points)
@@ -283,7 +300,16 @@ Show the outputted table.
 
 <!-------------------------- Start your work below ---------------------------->
 ```{r}
-
+tidy_rs |>
+  summarise(across(where(is.numeric),
+                   list(mean = ~ mean(.x, na.rm = TRUE),
+                        min  = ~ min(.x, na.rm = TRUE),
+                        max  = ~ max(.x, na.rm = TRUE)),
+                   .names = "{.col}__{.fn}")) |>
+  pivot_longer(everything(),
+               names_to = c("variable", "stat"),
+               names_sep = "__") |>
+  pivot_wider(names_from = stat, values_from = value)
 
 
 
