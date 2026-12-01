@@ -1,0 +1,6 @@
+"0","dir.create(here::here(""output""), showWarnings = FALSE)"
+"0",""
+"0","write_csv("
+"0","  mean_pop_by_gender,"
+"0","  here::here(""output"", ""mean_popularity_by_gender.csv"")"
+"0",")"
